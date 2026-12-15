@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Services - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>Clinic Services</h2>
+        <a th:href="@{/admin/services/add}" class="btn btn-primary">Add New Service</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(services)}" class="alert alert-info" style="margin-bottom: 0;">
+            No clinic services found.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(services)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Service Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${services}">
+                        <td th:text="${s.id}">1</td>
+                        <td><strong th:text="${s.serviceName}">General Medicine</strong></td>
+                        <td th:text="${s.description}">Description</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${s.active} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${s.active} ? 'Active' : 'Inactive'">Active</span>
+                        </td>
+                        <td>
+                            <div class="actions-inline">
+                                <a th:href="@{/admin/services/edit/{id}(id=${s.id})}"
+                                   class="btn btn-light btn-sm">Edit</a>
+
+                                <form th:if="${s.active}"
+                                      th:action="@{/admin/services/delete/{id}(id=${s.id})}" method="post">
+                                    <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                                </form>
+
+                                <form th:if="${!s.active}"
+                                      th:action="@{/admin/services/activate/{id}(id=${s.id})}" method="post">
+                                    <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

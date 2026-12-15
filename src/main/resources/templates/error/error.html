@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container-narrow">
+    <div class="card">
+        <h2 style="margin-top: 0;" th:text="${errorTitle != null ? errorTitle : 'Something Went Wrong'}">Error</h2>
+        <div class="alert alert-error"
+             th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred.'}">
+            Unexpected error
+        </div>
+        <a th:href="@{/}" class="btn btn-primary">Back to Home</a>
+    </div>
+</div>
+
+</body>
+</html>

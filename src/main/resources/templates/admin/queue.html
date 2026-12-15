@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Live Queue - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>OPD Queue Management</h2>
+        <form th:action="@{/admin/queue/call-next}" method="post" style="margin: 0;">
+            <input type="hidden" name="date" th:value="${selectedDate}">
+            <input type="hidden" name="serviceId" th:if="${selectedServiceId != null}" th:value="${selectedServiceId}">
+            <button type="submit" class="btn btn-success">Call Next Waiting Patient</button>
+        </form>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <form th:action="@{/admin/queue}" method="get" class="form-inline">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="date">Visit Date</label>
+                <input id="date" type="date" name="date" class="form-control" th:value="${selectedDate}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0; min-width: 220px;">
+                <label for="serviceId">Clinic Service</label>
+                <select id="serviceId" name="serviceId" class="form-control">
+                    <option value="">All Services</option>
+                    <option th:each="svc : ${services}"
+                            th:value="${svc.id}"
+                            th:text="${svc.serviceName}"
+                            th:selected="${selectedServiceId != null && selectedServiceId == svc.id}">
+                        General Medicine
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a th:href="@{/admin/queue}" class="btn btn-light">Today / Reset</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(tokens)}" class="alert alert-info" style="margin-bottom: 0;">
+            No tokens found for the selected date and service filter.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(tokens)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token #</th>
+                        <th>Patient</th>
+                        <th>Mobile</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="token : ${tokens}">
+                        <td><strong th:text="'#' + ${token.tokenNumber}">#1</strong></td>
+                        <td th:text="${token.patient.name}">Patient</td>
+                        <td th:text="${token.patient.mobile}">9999999999</td>
+                        <td th:text="${token.clinicService.serviceName}">Service</td>
+                        <td th:text="${token.visitDate}">2026-12-14</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' badge-' + ${token.status.name()}"
+                                  th:text="${token.status}">WAITING</span>
+                        </td>
+                        <td>
+                            <div class="actions-inline">
+                                <form th:if="${token.status.name() == 'WAITING'}"
+                                      th:action="@{/admin/queue/{id}/status(id=${token.id})}" method="post">
+                                    <input type="hidden" name="status" value="CALLED">
+                                    <input type="hidden" name="date" th:value="${selectedDate}">
+                                    <input type="hidden" name="serviceId" th:if="${selectedServiceId != null}" th:value="${selectedServiceId}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Call</button>
+                                </form>
+
+                                <form th:if="${token.status.name() == 'CALLED'}"
+                                      th:action="@{/admin/queue/{id}/status(id=${token.id})}" method="post">
+                                    <input type="hidden" name="status" value="COMPLETED">
+                                    <input type="hidden" name="date" th:value="${selectedDate}">
+                                    <input type="hidden" name="serviceId" th:if="${selectedServiceId != null}" th:value="${selectedServiceId}">
+                                    <button type="submit" class="btn btn-success btn-sm">Complete</button>
+                                </form>
+
+                                <form th:if="${token.status.name() == 'WAITING' || token.status.name() == 'CALLED'}"
+                                      th:action="@{/admin/queue/{id}/status(id=${token.id})}" method="post">
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <input type="hidden" name="date" th:value="${selectedDate}">
+                                    <input type="hidden" name="serviceId" th:if="${selectedServiceId != null}" th:value="${selectedServiceId}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+
+                                <span th:if="${token.status.name() == 'COMPLETED' || token.status.name() == 'CANCELLED'}"
+                                      class="text-muted">Done</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Confirmation - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container-narrow">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="card token-slip">
+        <p class="text-muted" style="margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">
+            OPD Live Token Slip
+        </p>
+        <div class="token-big" th:text="'#' + ${token.tokenNumber}">#1</div>
+        <span class="badge"
+              th:classappend="' badge-' + ${token.status.name()}"
+              th:text="${token.status}">WAITING</span>
+
+        <div style="text-align: left; margin-top: 22px; border-top: 1px solid #cbd5e1; padding-top: 16px;">
+            <p style="margin: 6px 0;"><strong>Patient:</strong> <span th:text="${token.patient.name}">Patient Name</span></p>
+            <p style="margin: 6px 0;"><strong>Mobile:</strong> <span th:text="${token.patient.mobile}">9999999999</span></p>
+            <p style="margin: 6px 0;"><strong>Service:</strong> <span th:text="${token.clinicService.serviceName}">General Medicine</span></p>
+            <p style="margin: 6px 0;"><strong>Visit Date:</strong> <span th:text="${token.visitDate}">2026-12-14</span></p>
+            <p style="margin: 6px 0;" th:if="${token.createdAt != null}">
+                <strong>Booked At:</strong>
+                <span th:text="${#temporals.format(token.createdAt, 'dd MMM yyyy, hh:mm a')}">14 Dec 2026</span>
+            </p>
+        </div>
+
+        <div class="actions-inline" style="justify-content: center; margin-top: 20px;">
+            <a th:href="@{/patient/dashboard}" class="btn btn-primary">Go to Dashboard</a>
+            <a th:href="@{/patient/history}" class="btn btn-light">Token History</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container-narrow">
+    <div class="card">
+        <h2 style="margin-top: 0;">Access Denied</h2>
+        <div class="alert alert-error"
+             th:text="${errorMessage != null ? errorMessage : 'You do not have permission to view this page.'}">
+            You do not have permission to view this page.
+        </div>
+        <a th:href="@{/}" class="btn btn-primary">Return Home</a>
+    </div>
+</div>
+
+</body>
+</html>

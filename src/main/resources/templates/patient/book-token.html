@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book OPD Token - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container-narrow">
+    <div class="card">
+        <h2 style="margin-top: 0;">Book OPD Token</h2>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div th:if="${activeToken != null}" class="alert alert-info">
+            Note: You already have an active token for today
+            (<strong th:text="'#' + ${activeToken.tokenNumber}">#1</strong> -
+            <span th:text="${activeToken.clinicService.serviceName}">Service</span>).
+            You can still book for a future date.
+        </div>
+
+        <div th:if="${#lists.isEmpty(services)}" class="alert alert-error">
+            No active clinic services are available to book right now.
+        </div>
+
+        <form th:if="${!#lists.isEmpty(services)}" th:action="@{/patient/book}" method="post">
+            <div class="form-group">
+                <label for="serviceId">Clinic Service</label>
+                <select id="serviceId" name="serviceId" class="form-control" required>
+                    <option value="" disabled th:selected="${selectedServiceId == null}">-- Select a service --</option>
+                    <option th:each="service : ${services}"
+                            th:value="${service.id}"
+                            th:text="${service.serviceName}"
+                            th:selected="${selectedServiceId != null && selectedServiceId == service.id}">
+                        General Medicine
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="visitDate">Visit Date</label>
+                <input id="visitDate" type="date" name="visitDate" class="form-control"
+                       th:value="${today}" th:min="${today}" required>
+            </div>
+
+            <div class="actions-inline">
+                <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                <a th:href="@{/patient/dashboard}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

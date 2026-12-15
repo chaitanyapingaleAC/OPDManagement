@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Admin Dashboard</h1>
+        <div class="actions-inline">
+            <a th:href="@{/admin/queue}" class="btn btn-primary">Manage Live Queue</a>
+            <a th:href="@{/admin/services}" class="btn btn-secondary">Manage Services</a>
+            <a th:href="@{/admin/tokens}" class="btn btn-light">All Tokens</a>
+        </div>
+    </div>
+
+    <div class="grid-cards">
+        <div class="stat-card">
+            <div class="stat-label">Registered Patients</div>
+            <div class="stat-value" th:text="${stats.totalPatients}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active / Total Services</div>
+            <div class="stat-value" th:text="${stats.activeServices} + ' / ' + ${stats.totalServices}">0 / 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Today's Tokens</div>
+            <div class="stat-value" th:text="${stats.todayTokens}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Waiting Today</div>
+            <div class="stat-value" th:text="${stats.waitingTokens}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Called Today</div>
+            <div class="stat-value" th:text="${stats.calledTokens}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed Today</div>
+            <div class="stat-value" th:text="${stats.completedTokens}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="page-header">
+            <h2>Today's OPD Queue</h2>
+            <a th:href="@{/admin/queue}" class="btn btn-primary btn-sm">Open Queue Controls</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(todayTokens)}" class="alert alert-info">
+            No tokens booked for today yet.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(todayTokens)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token #</th>
+                        <th>Patient</th>
+                        <th>Mobile</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="token : ${todayTokens}">
+                        <td><strong th:text="'#' + ${token.tokenNumber}">#1</strong></td>
+                        <td th:text="${token.patient.name}">Patient</td>
+                        <td th:text="${token.patient.mobile}">9999999999</td>
+                        <td th:text="${token.clinicService.serviceName}">Service</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' badge-' + ${token.status.name()}"
+                                  th:text="${token.status}">WAITING</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Services - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>Available Clinic Services</h2>
+        <a th:href="@{/patient/book}" class="btn btn-primary">Book with Custom Date</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div th:if="${activeToken != null}" class="alert alert-info">
+        You already have an active token today:
+        <strong th:text="'#' + ${activeToken.tokenNumber}">#1</strong>
+        (<span th:text="${activeToken.clinicService.serviceName}">Service</span> -
+        <span th:text="${activeToken.status}">WAITING</span>).
+        <a th:href="@{/patient/booking-confirmation/{id}(id=${activeToken.id})}">View Slip</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(services)}" class="alert alert-info">
+        No active clinic services are currently available.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(services)}" class="grid-cards">
+        <div class="card" th:each="service : ${services}" style="margin-bottom: 0;">
+            <h3 style="margin-top: 0;" th:text="${service.serviceName}">Service Name</h3>
+            <p class="text-muted"
+               th:text="${service.description != null && !#strings.isEmpty(service.description) ? service.description : 'Outpatient consultation service.'}">
+                Description
+            </p>
+            <div class="actions-inline">
+                <form th:action="@{/patient/book}" method="post">
+                    <input type="hidden" name="serviceId" th:value="${service.id}">
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            th:disabled="${activeToken != null}">
+                        Book for Today
+                    </button>
+                </form>
+                <a th:href="@{/patient/book(serviceId=${service.id})}" class="btn btn-light btn-sm">
+                    Choose Date
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

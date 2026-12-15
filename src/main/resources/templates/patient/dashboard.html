@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>Welcome, <span th:text="${patient.name}">Patient</span></h1>
+            <p class="text-muted" style="margin: 4px 0 0 0;">
+                <span th:text="${patient.email}">email@example.com</span> |
+                Mobile: <span th:text="${patient.mobile}">9999999999</span>
+            </p>
+        </div>
+        <div class="actions-inline">
+            <a th:href="@{/patient/book}" class="btn btn-primary">Book OPD Token</a>
+            <a th:href="@{/patient/services}" class="btn btn-light">View Services</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="card" th:if="${activeToken != null}">
+        <div class="page-header" style="margin-bottom: 12px;">
+            <h2 style="margin: 0;">Today's Active Token</h2>
+            <span class="badge"
+                  th:classappend="' badge-' + ${activeToken.status.name()}"
+                  th:text="${activeToken.status}">WAITING</span>
+        </div>
+        <p style="margin: 6px 0;">
+            <strong>Token Number:</strong>
+            <span style="font-size: 1.4rem; font-weight: 700;" th:text="'#' + ${activeToken.tokenNumber}">#1</span>
+        </p>
+        <p style="margin: 6px 0;">
+            <strong>Service:</strong>
+            <span th:text="${activeToken.clinicService.serviceName}">General Medicine</span>
+        </p>
+        <p style="margin: 6px 0;">
+            <strong>Visit Date:</strong>
+            <span th:text="${activeToken.visitDate}">2026-12-14</span>
+        </p>
+        <p style="margin: 6px 0;" th:if="${activeToken.status.name() == 'WAITING'}">
+            <strong>Patients Ahead:</strong>
+            <span th:text="${patientsAhead}">0</span>
+        </p>
+        <p style="margin: 6px 0 14px 0;" th:if="${activeToken.status.name() == 'WAITING'}">
+            <strong>Expected Waiting Time:</strong>
+            <span th:if="${patientsAhead == 0}" style="color: #15803d; font-weight: 700;">
+                Next in queue (approx. 0-10 mins)
+            </span>
+            <span th:if="${patientsAhead > 0}" style="color: #0b3c5d; font-weight: 700;"
+                  th:text="'~' + ${estimatedWaitMinutes} + ' mins'">
+                ~10 mins
+            </span>
+        </p>
+        <p style="margin: 6px 0 14px 0; color: #1e40af; font-weight: 700;"
+           th:if="${activeToken.status.name() == 'CALLED'}">
+            Expected Waiting Time: It's your turn now! Please proceed to the consultation room.
+        </p>
+        <a th:href="@{/patient/booking-confirmation/{id}(id=${activeToken.id})}" class="btn btn-primary btn-sm">
+            View Token Slip
+        </a>
+    </div>
+
+    <div class="card" th:if="${activeToken == null}">
+        <h2 style="margin-top: 0;">No Active Token Today</h2>
+        <p class="text-muted">You do not have an active OPD token booked for today.</p>
+        <a th:href="@{/patient/book}" class="btn btn-primary">Book a Token Now</a>
+    </div>
+
+    <div class="card">
+        <div class="page-header">
+            <h2>Recent Tokens</h2>
+            <a th:href="@{/patient/history}" class="btn btn-light btn-sm">Full History</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(recentTokens)}" class="text-muted">
+            You have not booked any tokens yet.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(recentTokens)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token #</th>
+                        <th>Service</th>
+                        <th>Visit Date</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="token : ${recentTokens}">
+                        <td th:text="'#' + ${token.tokenNumber}">#1</td>
+                        <td th:text="${token.clinicService.serviceName}">General Medicine</td>
+                        <td th:text="${token.visitDate}">2026-12-14</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' badge-' + ${token.status.name()}"
+                                  th:text="${token.status}">WAITING</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/patient/booking-confirmation/{id}(id=${token.id})}"
+                               class="btn btn-light btn-sm">View</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

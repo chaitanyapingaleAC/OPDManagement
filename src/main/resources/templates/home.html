@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPD Live - Smart Clinic Queue Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="hero">
+        <h1>OPD Live - Smart Clinic Queue Management</h1>
+        <p>Book your outpatient token online, avoid waiting room crowds, and track your queue status.</p>
+
+        <div class="actions-inline">
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-light">Patient Registration</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-primary">Sign In</a>
+            <a sec:authorize="hasRole('USER')" th:href="@{/patient/book}" class="btn btn-light">Book OPD Token</a>
+            <a sec:authorize="hasRole('USER')" th:href="@{/patient/dashboard}" class="btn btn-primary">Patient Dashboard</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-light">Admin Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="page-header">
+            <h2>Available Clinic Services</h2>
+            <a sec:authorize="hasRole('USER')" th:href="@{/patient/services}" class="btn btn-primary btn-sm">Book Service</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(services)}" class="alert alert-info">
+            No active clinic services are available right now.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(services)}" class="grid-cards">
+            <div class="card" th:each="service : ${services}" style="margin-bottom: 0;">
+                <h3 style="margin-top: 0;" th:text="${service.serviceName}">General Medicine</h3>
+                <p class="text-muted" th:text="${service.description != null && !#strings.isEmpty(service.description) ? service.description : 'Outpatient consultation service.'}">
+                    Service description
+                </p>
+                <div sec:authorize="hasRole('USER')">
+                    <a th:href="@{/patient/book(serviceId=${service.id})}" class="btn btn-primary btn-sm">Book Token</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

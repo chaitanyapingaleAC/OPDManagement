@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token History - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h2>My Token History</h2>
+            <p class="text-muted" style="margin: 4px 0 0 0;" th:text="${patient.name}">Patient Name</p>
+        </div>
+        <a th:href="@{/patient/book}" class="btn btn-primary">Book New Token</a>
+    </div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(tokens)}" class="alert alert-info">
+            You have not booked any OPD tokens yet.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(tokens)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token #</th>
+                        <th>Service</th>
+                        <th>Visit Date</th>
+                        <th>Status</th>
+                        <th>Booked At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="token : ${tokens}">
+                        <td><strong th:text="'#' + ${token.tokenNumber}">#1</strong></td>
+                        <td th:text="${token.clinicService.serviceName}">General Medicine</td>
+                        <td th:text="${token.visitDate}">2026-12-14</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' badge-' + ${token.status.name()}"
+                                  th:text="${token.status}">WAITING</span>
+                        </td>
+                        <td th:text="${token.createdAt != null ? #temporals.format(token.createdAt, 'dd MMM yyyy HH:mm') : '-'}">
+                            14 Dec 2026
+                        </td>
+                        <td>
+                            <a th:href="@{/patient/booking-confirmation/{id}(id=${token.id})}"
+                               class="btn btn-light btn-sm">View Slip</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

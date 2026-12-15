@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All OPD Tokens - OPD Live</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>All OPD Tokens</h2>
+        <a th:href="@{/admin/queue}" class="btn btn-primary">Go to Live Queue</a>
+    </div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(tokens)}" class="alert alert-info" style="margin-bottom: 0;">
+            No OPD tokens have been booked yet.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(tokens)}" class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Token #</th>
+                        <th>Visit Date</th>
+                        <th>Patient</th>
+                        <th>Email</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="token : ${tokens}">
+                        <td th:text="${token.id}">1</td>
+                        <td><strong th:text="'#' + ${token.tokenNumber}">#1</strong></td>
+                        <td th:text="${token.visitDate}">2026-12-14</td>
+                        <td th:text="${token.patient.name}">Patient</td>
+                        <td th:text="${token.patient.email}">patient@example.com</td>
+                        <td th:text="${token.clinicService.serviceName}">Service</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' badge-' + ${token.status.name()}"
+                                  th:text="${token.status}">WAITING</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
